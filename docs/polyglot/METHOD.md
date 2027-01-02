@@ -1,5 +1,7 @@
 # Polyglot Method | A Perspective Laboratory
 
+> **Stewardship header:** Status: draft, Research method (experimental) | Origin: Polyglot Workshops I-XI, Eric with Copilot, 2026-12-28 | Steward: Eric | Intended audience: project collaborators | Allowed uses: read, review, quote with attribution | Restrictions: not adopted doctrine; no reuse of contributor material beyond its stated permissions | Source/derivative relation: derivative of the original workshop conversation | Review trigger: PR #175 review gates | Revision history: 8568f85 first submission; this commit adds header and witness
+
 **Status:** Experimental research method; conceptual demonstrations only.
 
 ## Core rule
@@ -54,3 +56,5 @@ A blocking conflict includes absent permission, an essential safety constraint, 
 ## Stewardship for this document
 
 Do not treat these invented labels as native Hebrew, Latin, Braille, or official Git syntax. Preserve the language-specific sources and disclose analogy boundaries. Maintain original inputs and all output variants for reproducibility.
+
+∰ 20261230083924796

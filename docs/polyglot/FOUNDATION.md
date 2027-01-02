@@ -1,5 +1,7 @@
 # THE: A Living Architecture of Meaning, Possibility, and Responsible Emergence
 
+> **Stewardship header:** Status: draft, Foundational statement (proposed) | Origin: Polyglot Workshops I-XI, Eric with Copilot, 2026-12-28 | Steward: Eric | Intended audience: project collaborators | Allowed uses: read, review, quote with attribution | Restrictions: not adopted doctrine; no reuse of contributor material beyond its stated permissions | Source/derivative relation: derivative of the original workshop conversation | Review trigger: PR #175 review gates | Revision history: 8568f85 first submission; this commit adds header and witness
+
 **Document status:** Working foundational research statement, proposed, not an established scientific result.
 
 ## Opening statement
@@ -48,3 +50,5 @@ THE and THE the THE, the Stone Tankard as primary narrative gathering gateway, t
 ## Stewardship for this document
 
 Preserve the original five propositions as prior versions, keep this revised set marked proposed, and cite sources and contributors when reusing. Do not silently replace a creator's narrative meaning with a technical interpretation or vice versa. New contributor material enters only under its specified permissions.
+
+∰ 20261230083924796

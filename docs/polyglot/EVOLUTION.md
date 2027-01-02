@@ -1,5 +1,7 @@
 # Five Propositions | Visible Evolution Record
 
+> **Stewardship header:** Status: draft, Evolution record (curated traces) | Origin: Polyglot Workshops I-XI, Eric with Copilot, 2026-12-28 | Steward: Eric | Intended audience: project collaborators | Allowed uses: read, review, quote with attribution | Restrictions: not adopted doctrine; no reuse of contributor material beyond its stated permissions | Source/derivative relation: derivative of the original workshop conversation | Review trigger: PR #175 review gates | Revision history: 8568f85 first submission; this commit adds header and witness
+
 **Status:** Curated concise traces, not verbatim transcripts or certified translations. These lines display how the argument changed through eight lenses; each workshop's full treatment remains separate historical material.
 
 ## I. Emergence
@@ -70,3 +72,5 @@
 ## Stewardship for this document
 
 Do not substitute these short lines for the original workshop arguments; they are a navigational map. Preserve the source version, timestamp/context, and revision history when later versions are added. Corrections should be appended as revisions, not silently backfilled.
+
+∰ 20261230083924796
