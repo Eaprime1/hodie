@@ -1,5 +1,7 @@
 # Stewardship Compact | People, Ideas, and Artifacts
 
+> **Stewardship header:** Status: draft, Stewardship compact (proposal) | Origin: Polyglot Workshops I-XI, Eric with Copilot, 2026-12-28 | Steward: Eric | Intended audience: project collaborators | Allowed uses: read, review, quote with attribution | Restrictions: not adopted doctrine; no reuse of contributor material beyond its stated permissions | Source/derivative relation: derivative of the original workshop conversation | Review trigger: PR #175 review gates | Revision history: 8568f85 first submission; this commit adds header and witness
+
 **Status:** Proposed principles for review, not legal terms or automatic grants of rights.
 
 ## The irreproducible original
@@ -45,3 +47,5 @@ A contributor's long-developed role-playing character should retain its existing
 ## Stewardship for this document
 
 This compact is itself a proposal subject to contributor review. Do not present it as a binding license or substitute for obtaining actual permissions. Changes should be traceable, and disagreements preserved until resolved.
+
+∰ 20261230083924796

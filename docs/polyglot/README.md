@@ -1,5 +1,7 @@
 # THE Polyglot Workshops | Foundational Submission
 
+> **Stewardship header:** Status: draft, Index (navigational derivative) | Origin: Polyglot Workshops I-XI, Eric with Copilot, 2026-12-28 | Steward: Eric | Intended audience: project collaborators | Allowed uses: read, review, quote with attribution | Restrictions: not adopted doctrine; no reuse of contributor material beyond its stated permissions | Source/derivative relation: derivative of the original workshop conversation | Review trigger: PR #175 review gates | Revision history: 8568f85 first submission; this commit adds header and witness
+
 **Status:** Draft for review, not merged or adopted doctrine. **Iteration:** XI submission package, drawing on workshops I–X. **Host:** `eaprime1/hodie` on a dedicated feature branch. **Possible future home:** a focused Polyglot repository, with provenance-preserving transfer.
 
 ## Purpose
@@ -27,3 +29,5 @@ The eight completed lenses were Latin, evidentiality-inspired notation, modal lo
 ## Stewardship for this document
 
 This index is a navigational derivative. Preserve the original conversation and source links, do not imply consent to reuse external contributions, and keep draft/accepted status visible. A future focused repository may copy this package with its history and source references intact. Review before publishing outside the intended collaboration.
+
+∰ 20261230083924796
