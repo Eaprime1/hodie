@@ -45,18 +45,16 @@ function callName(head, rest) {
   return named.length ? `${lex} (${named.join(', ')})` : lex;
 }
 
+// The lexeme calls on one line, in order.
+function lineCalls(line) {
+  return [...line.matchAll(CALL_RE)].map((m) => callName(m[1], m[2])).filter(Boolean);
+}
+
 // Every lexeme call in a comment, in order, without repeats.
 function lexemeCalls(body, opts) {
-  const o = opts || {};
-  if (skipped(body, o)) return [];
-  const out = [];
-  for (const line of strip(String(body)).split('\n')) {
-    for (const m of line.matchAll(CALL_RE)) {
-      const name = callName(m[1], m[2]);
-      if (name) out.push(name);
-    }
-  }
-  return [...new Set(out)];
+  if (skipped(body, opts || {})) return [];
+  const calls = strip(String(body)).split('\n').flatMap(lineCalls);
+  return [...new Set(calls)];
 }
 
 module.exports = { lexemeCalls, LEXEMES, NAMES };
