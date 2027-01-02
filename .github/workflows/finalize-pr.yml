@@ -1,6 +1,7 @@
 # Hodie — Finalize PR
 #
-# Comment `@claude finalize` (or `ultima Probatio` with `@claude`) on any PR to seal it.
+# The owner seals a PR with `^^^sigillum` on a line of its own, or with the older
+# `@claude finalize` (or `ultima Probatio` with `@claude`), which still works.
 # `ultima Probatio` is the Latin workflow's final seal (docs/latin-workflow.md).
 # Gates: template sections filled · threads resolved · CI green
 # On pass: posts rubric + valuation · applies `finalized` label · commits PR Journey doc
@@ -36,9 +37,14 @@ jobs:
         id: gate
         env:
           COMMENT_BODY: ${{ github.event.comment.body }}
-        # The comment must say "@claude finalize" as a phrase, or mention @claude
-        # and say "ultima Probatio" (ported from custos). A comment that only
-        # mentions both words elsewhere does not seal the PR.
+          COMMENT_ASSOC: ${{ github.event.comment.author_association }}
+          COMMENT_USER_TYPE: ${{ github.event.comment.user.type }}
+        # Three forms seal:
+        #   - `^^^sigillum` at the start of a line (up to three spaces in), the owner's
+        #     seal word from December 2026, as custos reads it. Owner only, never a bot.
+        #   - "@claude finalize" as a phrase, or @claude together with "ultima Probatio"
+        #     (ported from custos; the older forms, still read). A comment that only
+        #     mentions both words elsewhere does not seal the PR.
         # Guards (ported from custos, 2026-10-16, after the first peer swap):
         #   - A comment with the Claude Code footer is a navigo writing under
         #     the owner's login, not the owner. It never seals.
@@ -49,10 +55,13 @@ jobs:
             echo "Comment carries the Claude Code footer; not a seal cue."
             exit 0
           fi
-          body=$(printf '%s' "$COMMENT_BODY" \
-            | perl -0777 -pe 's/```.*?```//gs; s/`[^`\n]*`//g; s/^[ \t]*>.*$//mg' \
-            | tr '\n' ' ')
-          if printf '%s' "$body" | grep -qiE '@claude[[:space:]]+finalize([^[:alnum:]_]|$)' ||
+          lines=$(printf '%s' "$COMMENT_BODY" | tr -d '\r' \
+            | perl -0777 -pe 's/```.*?```//gs; s/`[^`\n]*`//g; s/^[ \t]*>.*$//mg')
+          body=$(printf '%s' "$lines" | tr '\n' ' ')
+          if [ "$COMMENT_ASSOC" = "OWNER" ] && [ "$COMMENT_USER_TYPE" != "Bot" ] &&
+             printf '%s\n' "$lines" | grep -qiE '^ {0,3}\^\^\^sigillum([^A-Za-z0-9_-]|$)'; then
+            echo "triggered=true" >> "$GITHUB_OUTPUT"
+          elif printf '%s' "$body" | grep -qiE '@claude[[:space:]]+finalize([^[:alnum:]_]|$)' ||
              { printf '%s' "$body" | grep -qiF '@claude' &&
                printf '%s' "$body" | grep -qiE '(^|[^[:alnum:]_])ultima[[:space:]]+probatio([^[:alnum:]_]|$)'; }; then
             echo "triggered=true" >> "$GITHUB_OUTPUT"
@@ -188,7 +197,7 @@ jobs:
                   '',
                   ...blockers.map(b => `- ⛔ ${b}`),
                   '',
-                  'When resolved, comment `@claude finalize` again.',
+                  'When resolved, comment `^^^sigillum` (or `@claude finalize`) again.',
                   '',
                   '---',
                   `*${IDENTITY} · ${SYMBOL}*`,

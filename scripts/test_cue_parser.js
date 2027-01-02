@@ -85,6 +85,18 @@ const rows = [
   ['empty body', '', OWNER, { cues: [], skipped: 'empty' }],
   ['whitespace body', '  \n ', OWNER, { cues: [], skipped: 'empty' }],
   ['custom name list', '^bob ultima probatio', { names: ['bob'] }, { cues: [['^', 'bob', 'Ultima Probatio', null]] }],
+  // The triple caret (^^^), as custos reads it. The one-caret and @claude forms above still read.
+  ['triple caret, everyone', '^^^probatio', OWNER, { cues: [['^^^', 'omnes', 'Probatio', null]] }],
+  ['triple caret, named', '^^^probatio claude', OWNER, { cues: [['^^^', 'claude', 'Probatio', null]] }],
+  ['triple caret seal word', '^^^sigillum', OWNER, { cues: [['^^^', 'omnes', 'Sigillum', null]] }],
+  ['triple caret modifier', '^^^observatio prima', OWNER, { cues: [['^^^', 'omnes', 'Observatio Prima', null]] }],
+  ['triple caret, any case', '^^^Probatio Claude', OWNER, { cues: [['^^^', 'claude', 'Probatio', null]] }],
+  ['triple caret, name not last', '^^^probatio claude prima', OWNER, { cues: [], rejected: ['name must come last'] }],
+  ['triple caret, not a trigger', '^^^prima', OWNER, { cues: [], rejected: ['not a trigger word'] }],
+  ['triple caret, unknown word', '^^^probatio maybe', OWNER, { cues: [], rejected: ['unrecognized words: maybe'] }],
+  ['two carets is no cue', '^^probatio', OWNER, { cues: [] }],
+  ['triple caret mid-line is no cue', 'then ^^^probatio', OWNER, { cues: [] }],
+  ['triple caret quoted', '> ^^^probatio', OWNER, { cues: [] }],
 ];
 
 let failed = 0;

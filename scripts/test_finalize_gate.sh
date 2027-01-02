@@ -16,7 +16,7 @@ step = [s for j in d['jobs'].values() for s in j['steps'] if s.get('id') == 'gat
 open(sys.argv[1], 'w').write(step['run'])
 PY
 gate() {
-  COMMENT_BODY="$1" GITHUB_OUTPUT="$tmp/out" bash "$tmp/gate.sh" >/dev/null 2>&1
+  COMMENT_BODY="$1" COMMENT_ASSOC="${2:-OWNER}" COMMENT_USER_TYPE="${3:-User}" GITHUB_OUTPUT="$tmp/out" bash "$tmp/gate.sh" >/dev/null 2>&1
   if grep -q 'triggered=true' "$tmp/out" 2>/dev/null; then echo seal; else echo skip; fi
   rm -f "$tmp/out"
 }
@@ -38,6 +38,19 @@ check "ultima probatio, odd spacing"    seal "$(gate $'@claude  Ultima\nProbatio
 check "ultima probatio + footer skips"  skip "$(gate "@claude ultima probatio $WITH")"
 check "ultima probatio quoted skips"    skip "$(gate '> @claude ultima probatio')"
 check "probatio alone does not seal"    skip "$(gate '@claude probatio')"
+check "^^^sigillum seals"               seal "$(gate '^^^sigillum')"
+check "^^^sigillum with a name seals"   seal "$(gate '^^^sigillum claude')"
+check "^^^sigillum on a later line"     seal "$(gate $'Ready.\n^^^sigillum')"
+check "^^^Sigillum any case seals"      seal "$(gate '^^^Sigillum')"
+check "^^^sigillum by a member skips"   skip "$(gate '^^^sigillum' MEMBER)"
+check "^^^sigillum by a bot skips"      skip "$(gate '^^^sigillum' OWNER Bot)"
+check "^^^sigillum + footer skips"      skip "$(gate "^^^sigillum $BY")"
+check "^^^sigillum quoted skips"        skip "$(gate '> ^^^sigillum')"
+check "^^^sigillum in code skips"       skip "$(gate 'say `^^^sigillum` when ready')"
+check "^^^sigillum mid-line skips"      skip "$(gate 'then ^^^sigillum')"
+check "^^sigillum (two carets) skips"   skip "$(gate '^^sigillum')"
+check "^^^sigillumx run-on skips"       skip "$(gate '^^^sigillumx')"
+check "^^^probatio does not seal"       skip "$(gate '^^^probatio')"
 check "ultima recensio does not seal"   skip "$(gate '@claude ultima recensio')"
 check "no @claude does not seal"        skip "$(gate 'ultima probatio')"
 echo "$pass of $((pass+fail)) passed"
