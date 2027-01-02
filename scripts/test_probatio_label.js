@@ -22,6 +22,11 @@ const rows = [
   ['inside quote', '> ^claude probatio', 'User', 'OWNER', []],
   ['mid-sentence', 'please ^claude probatio now', 'User', 'OWNER', []],
   ['unknown name', '^bob probatio', 'User', 'OWNER', []],
+  ['triple caret, everyone', '^^^probatio', 'User', 'OWNER', ['omnes']],
+  ['triple caret, named', '^^^probatio gemini', 'User', 'OWNER', ['gemini']],
+  ['triple caret final seal sets no label', '^^^probatio ultima', 'User', 'OWNER', []],
+  ['triple caret sigillum sets no label', '^^^sigillum', 'User', 'OWNER', []],
+  ['triple caret by a non-owner', '^^^probatio', 'User', 'CONTRIBUTOR', []],
 ];
 
 let failed = 0;
@@ -32,5 +37,8 @@ for (const [name, body, type, assoc, want] of rows) {
     process.stdout.write(`FAIL ${name}: ${JSON.stringify(got)} != ${JSON.stringify(want)}\n`);
   }
 }
-process.stdout.write(`${rows.length - failed} of ${rows.length} passed\n`);
+const { addressees } = require('../.github/scripts/probatio-label.js');
+const who = addressees([{ sigil: '^^^', navigo: 'omnes' }, { sigil: '^', navigo: 'claude' }]);
+if (who !== 'everyone (omnes), ^claude') { failed += 1; process.stdout.write(`FAIL addressees: ${who}\n`); }
+process.stdout.write(`${rows.length + 1 - failed} of ${rows.length + 1} passed\n`);
 process.exit(failed ? 1 : 0);

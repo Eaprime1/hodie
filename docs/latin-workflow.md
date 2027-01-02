@@ -53,7 +53,9 @@ comment without the Claude Code footer. `.github/scripts/cue-parser.js` holds th
 
 | Cue | Read by | Effect |
 |---|---|---|
-| `@claude finalize` | `finalize-pr.yml` | Seals the PR if the template, threads and CI pass. |
+| `^^^sigillum` | `finalize-pr.yml` | The owner's seal word. Seals the PR if the template, threads and CI pass. Owner only. |
+| `@claude finalize` | `finalize-pr.yml` | The same seal, in the older form. Still read. |
+| `^^^probatio`, `^^^probatio <name>` | `probatio-label.yml` | Sets `ready-for-oversight` with a comment naming the head. Owner only. |
 | `^name probatio` | `probatio-label.yml` | Sets `ready-for-oversight` with a comment naming the head. Owner only. |
 | any call, or opening the PR ready | `latin-cue-record.yml` | Logs it in one living comment with the checks, threads and merge state. |
 | `@claude ultima probatio` | `finalize-pr.yml` | The same seal, in the Latin wording. |
@@ -69,8 +71,8 @@ sentence does not say `finalize` right after `@claude`.
 |---|---|---|---|
 | 1 | Contributor | (opens the PR ready) | The first witness. `latin-cue-record.yml` logs it as Prima Recensio. |
 | 2 | Contributor | `recensio`, `ultima recensio` | Reviews its own PR and fixes what it finds. |
-| 3 | Shepherd | `^name probatio` | Soft seal. `probatio-label.yml` sets `ready-for-oversight`; a person's push takes it off. |
-| 4 | Shepherd | `@claude finalize` or `ultima probatio` | The seal. Owner only. |
+| 3 | Shepherd | `^^^probatio` (or `^name probatio`) | Soft seal. `probatio-label.yml` sets `ready-for-oversight`; a person's push takes it off. |
+| 4 | Shepherd | `^^^sigillum`, or `@claude finalize` / `ultima probatio` | The seal. Owner only. |
 | 5 | Shepherd | the `final-oversight` label, then the approval | Report only (`final-oversight.md`). |
 | 6 | Shepherd | `emenda` | Asks the contributor to repair a flag. A fix is a new head and needs a new seal. |
 | 7 | Shepherd | says so in the conversation | Merge, by merge commit. |

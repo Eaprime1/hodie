@@ -1,15 +1,16 @@
-// Soft seal: the owner's `^<name> probatio` marks a PR ready for oversight.
+// Soft seal: the owner's `^^^probatio` (everyone), `^^^probatio <name>`, or the older
+// `^<name> probatio`, marks a PR ready for oversight.
 // Plan: docs/latin-workflow.md. The label is a signal. It never seals or merges.
 // The seal stays in finalize-pr.yml, on `ultima probatio`.
 
-const { parseComment } = require('./cue-parser.js');
+const { parseComment, CARET, OMNES } = require('./cue-parser.js');
 
 const LABEL = 'ready-for-oversight';
 const MARK = '<!-- hodie-probatio -->';
 
 // A soft-seal cue is a caret cue whose action is Probatio, without the Ultima modifier.
 function isSoftProbatio(cue) {
-  return cue.sigil === '^' && cue.action === 'Probatio' && !cue.modifiers.includes('Ultima');
+  return (cue.sigil === '^' || cue.sigil === CARET) && cue.action === 'Probatio' && !cue.modifiers.includes('Ultima');
 }
 
 // Returns the cues that set the label, or an empty list. The parser skips bots,
@@ -17,6 +18,16 @@ function isSoftProbatio(cue) {
 function softSeals(body, authorType, association) {
   const read = parseComment(body, { authorType, association });
   return read.cues.filter(isSoftProbatio);
+}
+
+// Who the soft seal is addressed to, in words for the comment: everyone, or the names given.
+// An older one-caret cue keeps its own spelling (^claude, ^omnes).
+function addressees(seals) {
+  const who = seals.map((s) => {
+    if (s.sigil !== CARET) return `^${s.navigo}`;
+    return s.navigo === OMNES ? 'everyone (omnes)' : s.navigo;
+  });
+  return [...new Set(who)].join(', ');
 }
 
 function sealComment(head, who) {
@@ -56,7 +67,7 @@ async function onComment({ github, context, core }) {
   const { data: pr } = await github.rest.pulls.get({ ...repo, pull_number: number });
   await ensureLabel({ github, repo });
   await github.rest.issues.addLabels({ ...repo, issue_number: number, labels: [LABEL] });
-  const who = [...new Set(seals.map((s) => `^${s.navigo}`))].join(', ');
+  const who = addressees(seals);
   await upsert({ github, repo, number, body: sealComment(pr.head.sha.slice(0, 7), who) });
 }
 
@@ -70,4 +81,4 @@ async function onPush({ github, context, core }) {
   await upsert({ github, repo, number: pr.number, body: movedComment(pr.head.sha.slice(0, 7)) });
 }
 
-module.exports = { LABEL, MARK, isSoftProbatio, softSeals, onComment, onPush };
+module.exports = { LABEL, MARK, isSoftProbatio, softSeals, addressees, onComment, onPush };

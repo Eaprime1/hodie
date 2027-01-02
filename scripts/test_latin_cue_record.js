@@ -19,6 +19,8 @@ function check(name, got, want) {
 const cueRows = [
   ['caret seal', '^claude ultima probatio', 'User', 'OWNER', ['Ultima Probatio']],
   ['older at form', '@claude ultima probatio', 'User', 'OWNER', ['Ultima Probatio']],
+  ['triple caret soft seal', '^^^probatio', 'User', 'OWNER', ['Probatio']],
+  ['triple caret seal word', '^^^sigillum', 'User', 'OWNER', ['Sigillum']],
   ['two calls', '^claude recensio\n^gemini lustratio', 'User', 'OWNER', ['Recensio', 'Lustratio']],
   ['same call twice', '^claude recensio\n^gemini recensio', 'User', 'OWNER', ['Recensio']],
   ['footer', `^claude recensio${FOOTER}`, 'User', 'OWNER', []],

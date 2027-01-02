@@ -1,18 +1,20 @@
 // Cue parser, ported from custos. One place for the rules that the cue workflows each
 // re-implement: who may give a cue, which text counts, and what a cue is.
-// Vocabulary: docs/latin-workflow.md. No hodie workflow reads the caret form yet
-// (finalize-pr.yml reads the older @claude form); the parser is here so the
-// next workflows share one set of rules.
+// Vocabulary: docs/latin-workflow.md. probatio-label.yml and latin-cue-record.yml read
+// cues through it; finalize-pr.yml reads the seal forms in its own gate step.
 //
 // A workflow calls it after a checkout:
 //   const { parseComment } = require('./.github/scripts/cue-parser.js');
 //   const r = parseComment(comment.body, {
 //     association: comment.author_association, authorType: comment.user.type });
 //
-// Two forms are read, both only at the start of a line (up to three spaces in):
-//   ^<navigo> [<conversation-id>] <cue words>     the caret form, case-insensitive
+// Three forms are read, all only at the start of a line (up to three spaces in):
+//   ^^^<trigger> [<modifiers>] [<name>]           the triple caret, as custos reads it
+//   ^<navigo> [<conversation-id>] <cue words>     the one-caret form, kept for now
 //   @claude <cue words>                           the older form, kept for now
-// The caret form is the process cue. The older form stays during the transition.
+// The triple caret is the owner's form from December 2026 (^^^probatio, ^^^sigillum):
+// exactly three carets, a trigger word, then modifiers, then at most one seat name.
+// With no name it is addressed to everyone (omnes). The other two forms still work.
 //
 // This module only reads text. It never labels, seals or merges.
 
@@ -130,20 +132,73 @@ function skipReason(body, o) {
   return hit ? hit[0] : null;
 }
 
+// Exactly three carets, then the trigger word (ported from custos's cue-parser.js).
+const CARET = '^^^';
+const CARET3_RE = /^ {0,3}\^\^\^([A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_-])(.*)$/;
+// Words that start a triple-caret cue, for now. sigillum is the seal word the owner ruled.
+const TRIGGERS = ['probatio', 'renovata', 'sigillum', 'recensio', 'observatio'];
+// Names that may close a triple-caret cue to assign the work. Anything else is a modifier.
+const SEATS = ['claude', 'gemini', 'chatgpt', 'perplexity'];
+// With no name, a triple-caret cue is addressed to everyone.
+const OMNES = 'omnes';
 const CARET_RE = /^ {0,3}\^([A-Za-z][A-Za-z0-9_-]*)(?![A-Za-z0-9_-])(.*)$/;
 const AT_RE = /^ {0,3}@(claude)(?![A-Za-z0-9_-])(.*)$/i;
 
+// The forms in the order they are tried: three carets first, because one caret would never match them.
+const FORMS = [[CARET, CARET3_RE], ['^', CARET_RE], ['@', AT_RE]];
+
 function matchLine(line) {
-  const caret = line.match(CARET_RE);
-  const at = !caret && line.match(AT_RE);
-  const m = caret || at;
-  return m ? { sigil: caret ? '^' : '@', navigo: m[1].toLowerCase(), rest: m[2] } : null;
+  for (const [sigil, re] of FORMS) {
+    const m = line.match(re);
+    if (m) return { sigil, navigo: m[1].toLowerCase(), rest: m[2] };
+  }
+  return null;
+}
+
+// The last word, when it is a seat name, assigns the work; the rest are modifiers.
+function splitName(words, seats) {
+  const last = words[words.length - 1];
+  return seats.includes(last) ? { named: last, mods: words.slice(0, -1) } : { named: null, mods: words };
+}
+
+// Why the modifier words do not read, or null when they do.
+function modsError(mods, trigger, seats) {
+  if (mods.some((w) => seats.includes(w))) return 'name must come last';
+  const bad = mods.filter((w) => !MODIFIERS.includes(w) || w === trigger);
+  return bad.length ? `unrecognized words: ${bad.join(', ')}` : null;
+}
+
+// The words after a trigger: modifiers, then at most one seat name, last.
+function readCaretWords(trigger, rest, seats) {
+  const { named, mods } = splitName(tokenize(rest).map((t) => t.toLowerCase()), seats);
+  const error = modsError(mods, trigger, seats);
+  if (error) return { error };
+  return {
+    navigo: named || OMNES, action: cap(trigger), modifiers: mods.map(cap),
+    canonical: [trigger, ...mods].map(cap).join(' '),
+  };
+}
+
+// A triple-caret line -> { rejected } or { cue }. m.navigo holds the trigger word here.
+function readCaret(m, number, seats) {
+  const trigger = m.navigo;
+  const rejected = (reason) => ({ rejected: { line: number, sigil: CARET, navigo: OMNES, reason } });
+  if (!TRIGGERS.includes(trigger)) return rejected('not a trigger word');
+  const read = readCaretWords(trigger, m.rest, seats);
+  if (read.error) return rejected(read.error);
+  return {
+    cue: {
+      line: number, sigil: CARET, navigo: read.navigo, id: null,
+      action: read.action, modifiers: read.modifiers, verb: null, canonical: read.canonical,
+    },
+  };
 }
 
 // One line -> null (not a cue), { rejected } or { cue }.
-function readLine(line, number, names) {
+function readLine(line, number, names, seats) {
   const m = matchLine(line);
   if (!m) return null;
+  if (m.sigil === CARET) return readCaret(m, number, seats);
   const { sigil, navigo } = m;
   if (!names.includes(navigo)) return { rejected: { line: number, sigil, navigo, reason: 'unknown navigo' } };
   const read = readWords(m.rest);
@@ -159,15 +214,16 @@ function readLine(line, number, names) {
 function parseComment(body, opts) {
   const o = opts || {};
   const names = (o.names || DEFAULT_NAMES).map((n) => n.toLowerCase());
+  const seats = (o.seats || SEATS).map((n) => n.toLowerCase());
   const out = { cues: [], rejected: [], skipped: skipReason(body, o) };
   if (out.skipped) return out;
 
   strip(String(body)).split('\n').forEach((line, i) => {
-    const r = readLine(line, i + 1, names);
+    const r = readLine(line, i + 1, names, seats);
     if (r && r.cue) out.cues.push(r.cue);
     if (r && r.rejected) out.rejected.push(r.rejected);
   });
   return out;
 }
 
-module.exports = { parseComment, strip, DEFAULT_NAMES, ACTIONS, MODIFIERS, VERBS };
+module.exports = { parseComment, strip, CARET, OMNES, TRIGGERS, SEATS, DEFAULT_NAMES, ACTIONS, MODIFIERS, VERBS };
