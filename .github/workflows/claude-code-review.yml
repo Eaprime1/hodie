@@ -68,5 +68,23 @@ jobs:
           additional_permissions: |
             actions: read
           allowed_bots: '*'
+          # Without a prompt, claude-code-action v1 waits for an @claude mention and skips
+          # with "No trigger found" (seen on PR 179, 2027-01-02). The prompt makes it review.
+          prompt: |
+            Review this pull request for the hodie repo.
+
+            Context: hodie holds Python (crawler_pixel8/, redundancy_entity/), docs and
+            daily ledgers, plus GitHub workflows. New .md, .txt, .rst and .py files need
+            the ∰ witness footer (scripts/footer_witness.py).
+
+            Focus on:
+            - Broken Python, YAML, shell, JavaScript or workflow syntax
+            - Internal links and paths that do not resolve
+            - Contradictions between documents
+            - Accidental duplication or merge artifacts
+            - New files missing the ∰ witness footer
+
+            Post concise inline comments only where action is genuinely needed.
+          claude_args: '--allowed-tools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*)"'
 
 # ∰🛠️♓🤝-salmon_canon
