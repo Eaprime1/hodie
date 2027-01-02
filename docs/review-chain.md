@@ -53,7 +53,7 @@ A submitted review from a listed substitute (`REVIEW_CHAIN_SUBSTITUTES`, default
 - Every run reconciles the result labels against the current head when it saves the record, and the head-moved cleanup runs in its own queue, so a label from an older head cannot linger.
 - The pilot does not yet make `alpha` or `omega` a required check, and `finalize-pr.yml` does not read them. That is a later step for the owner to rule on.
 - Hodie has no labels file; the chain creates its seven labels the first time it sets each one.
-- PR 175 (polyglot) is the natural first PR to walk the chain once it is live. This pilot does not touch it.
+- The Polyglot Workshops moved to their own repo, `Eaprime1/polyglot`, which carries a copy of this chain.
 
 ---
 ∰ 20261231115000000

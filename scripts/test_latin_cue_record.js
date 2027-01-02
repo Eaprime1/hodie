@@ -27,6 +27,19 @@ const cueRows = [
   ['in code', '`^claude recensio`', 'User', 'OWNER', []],
   ['in quote', '> ^claude recensio', 'User', 'OWNER', []],
   ['plain words', 'a recensio of the notes', 'User', 'OWNER', []],
+  ['triple caret call', '^^^observatio', 'User', 'OWNER', ['Observatio']],
+  ['two calls on one line', '^^^probatio & ^^^sigillum', 'User', 'OWNER', ['Probatio', 'Sigillum']],
+  ['call then prose', '^^^emenda        and  add  the latin record', 'User', 'OWNER', ['Emenda']],
+  ['call mid-sentence', 'please ^^^renovata now', 'User', 'OWNER', ['Renovata']],
+  ['call with modifier and seat', '^^^probatio ultima claude', 'User', 'OWNER', ['Probatio Ultima (claude)']],
+  ['peractum', '^^^peractum', 'User', 'OWNER', ['Peractum']],
+  ['unknown word', '^^^banana', 'User', 'OWNER', []],
+  ['triple caret in code', '`^^^emenda`', 'User', 'OWNER', []],
+  ['triple caret in quote', '> ^^^emenda', 'User', 'OWNER', []],
+  ['triple caret, footer', `^^^emenda${FOOTER}`, 'User', 'OWNER', []],
+  ['triple caret, bot', '^^^emenda', 'Bot', 'OWNER', []],
+  ['triple caret, not owner', '^^^emenda', 'User', 'MEMBER', []],
+  ['bare word is not a call', 'the emenda went in', 'User', 'OWNER', []],
 ];
 cueRows.forEach(([n, b, t, a, want]) => check(`cue: ${n}`, rec.cueNames(b, t, a), want));
 

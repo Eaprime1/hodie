@@ -35,6 +35,7 @@ on:
       - '.github/scripts/latin-cue-record.js'
       - '.github/workflows/latin-cue-record.yml'
       - 'scripts/test_latin_cue_record.js'
+      - '.github/scripts/lexeme-calls.js'
       - '.github/scripts/review-chain.js'
       - '.github/workflows/review-chain.yml'
       - 'scripts/test_review_chain.js'

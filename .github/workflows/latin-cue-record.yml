@@ -15,6 +15,7 @@ name: Hodie — Latin Cue Record
 # It only records. It calls no model, and it doesn't review, seal or merge.
 # Cues are read by .github/scripts/cue-parser.js: owner only, never a bot, never a
 # comment with the Claude Code footer, never a cue inside quotes or code.
+# Every ^^^<lexeme> call is logged too, anywhere in a line (.github/scripts/lexeme-calls.js).
 # Same idea as custos's latin-cue-record.yml, without the observation document.
 
 on:
@@ -54,7 +55,8 @@ jobs:
         contains(github.event.comment.body, 'novissimum') ||
         contains(github.event.comment.body, 'cursus') ||
         contains(github.event.comment.body, 'emenda') ||
-        contains(github.event.comment.body, 'renovata')))
+        contains(github.event.comment.body, 'renovata') ||
+        contains(github.event.comment.body, '^^^')))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

@@ -5,6 +5,7 @@
 // and has no observation document.
 
 const { parseComment } = require('./cue-parser.js');
+const { lexemeCalls } = require('./lexeme-calls.js');
 
 const MARK = '<!-- hodie-latin-cue -->';
 const LOG_START = '<!-- cue-log-start -->';
@@ -14,9 +15,11 @@ const SHA_RE = /`([0-9a-f]{7,40})`/;
 const FAIL = ['failure', 'timed_out', 'cancelled', 'action_required'];
 
 // The call(s) in one comment, as "Ultima Probatio · finalize". Empty when there is none.
+// Both forms count: the parser's cues and every ^^^<lexeme> call (lexeme-calls.js).
 function cueNames(body, authorType, association) {
   const read = parseComment(body, { authorType, association });
-  return [...new Set(read.cues.map((c) => c.canonical))];
+  const calls = lexemeCalls(body, { authorType, association });
+  return [...new Set([...read.cues.map((c) => c.canonical), ...calls])];
 }
 
 // UTC prima-clock stamp, YYYYMMDDHHMM.
